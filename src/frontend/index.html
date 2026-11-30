@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PhoneStore — Магазин смартфонов</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Шапка сайта -->
+  <header class="header">
+    <div class="container header__inner">
+      <a href="#" class="logo">📱 Phone<span>Store</span></a>
+
+      <nav class="nav">
+        <button class="nav__btn active" data-tab="catalog">Каталог</button>
+        <button class="nav__btn" data-tab="add-product" id="navAddProduct">Добавить товар</button>
+      </nav>
+
+      <div class="header__actions">
+        <!-- Блок для неавторизованного пользователя -->
+        <div id="authButtons" class="auth-buttons">
+          <button class="btn btn--outline" id="openLoginBtn">Войти</button>
+          <button class="btn btn--primary" id="openRegisterBtn">Регистрация</button>
+        </div>
+
+        <!-- Блок профиля (показывается после входа) -->
+        <div id="userProfile" class="user-profile hidden">
+          <img id="userAvatar" src="" alt="Avatar" class="avatar" />
+          <div class="user-info">
+            <span id="userName" class="user-name">Имя Фамилия</span>
+            <span id="userRole" class="user-role">user</span>
+          </div>
+          <button class="btn btn--small btn--danger" id="logoutBtn">Выйти</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Всплывающие уведомления -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Основной контент -->
+  <main class="container main">
+    <!-- Вкладка 1: Каталог смартфонов -->
+    <section id="tab-catalog" class="tab-content active">
+      <div class="section-header">
+        <h1>Каталог смартфонов</h1>
+        <div class="filters">
+          <input type="text" id="searchInput" placeholder="Поиск по бренду или модели..." class="input" />
+          <select id="storageFilter" class="input">
+            <option value="">Любая память</option>
+            <option value="64GB">64GB</option>
+            <option value="128GB">128GB</option>
+            <option value="256GB">256GB</option>
+            <option value="512GB">512GB</option>
+            <option value="1TB">1TB</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="productsGrid" class="products-grid">
+        <!-- Карточки товаров рендерятся через JS -->
+      </div>
+    </section>
+
+    <!-- Вкладка 2: Добавление нового товара (POST /api/product/create) -->
+    <section id="tab-add-product" class="tab-content hidden">
+      <div class="form-card">
+        <h2>Добавить новый смартфон</h2>
+        <form id="createProductForm" class="grid-form">
+          <div class="form-group">
+            <label>Бренд *</label>
+            <input type="text" name="brand" placeholder="Apple, Samsung..." required class="input" />
+          </div>
+          <div class="form-group">
+            <label>Модель *</label>
+            <input type="text" name="model" placeholder="iPhone 15 Pro" required class="input" />
+          </div>
+          <div class="form-group full-width">
+            <label>Заголовок карточки *</label>
+            <input type="text" name="title" placeholder="Смартфон Apple iPhone 15 Pro 256GB Natural Titanium" required class="input" />
+          </div>
+          <div class="form-group">
+            <label>Цена (₽) *</label>
+            <input type="number" name="price" min="0" placeholder="119990" required class="input" />
+          </div>
+          <div class="form-group">
+            <label>Количество на складе *</label>
+            <input type="number" name="quantity" min="0" value="1" required class="input" />
+          </div>
+          <div class="form-group">
+            <label>Объём памяти *</label>
+            <select name="storage" required class="input">
+              <option value="64GB">64GB</option>
+              <option value="128GB">128GB</option>
+              <option value="256GB" selected>256GB</option>
+              <option value="512GB">512GB</option>
+              <option value="1TB">1TB</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Цвет *</label>
+            <input type="text" name="color" placeholder="Титановый" required class="input" />
+          </div>
+
+          <!-- Характеристики (specs) -->
+          <div class="form-divider full-width">Технические характеристики (необязательно)</div>
+
+          <div class="form-group">
+            <label>Экран</label>
+            <input type="text" name="screen" placeholder="6.1 OLED 120Hz" class="input" />
+          </div>
+          <div class="form-group">
+            <label>Камера</label>
+            <input type="text" name="camera" placeholder="48 МП + 12 МП + 12 МП" class="input" />
+          </div>
+          <div class="form-group">
+            <label>Батарея</label>
+            <input type="text" name="battery" placeholder="3274 мАч" class="input" />
+          </div>
+          <div class="form-group">
+            <label>ОС</label>
+            <input type="text" name="os" placeholder="iOS 17" class="input" />
+          </div>
+          <div class="form-group">
+            <label>Процессор (CPU)</label>
+            <input type="text" name="cpu" placeholder="Apple A17 Pro" class="input" />
+          </div>
+          <div class="form-group">
+            <label>Оперативная память (RAM)</label>
+            <input type="text" name="ram" placeholder="8 ГБ" class="input" />
+          </div>
+
+          <div class="form-group full-width">
+            <label>Описание *</label>
+            <textarea name="description" rows="3" placeholder="Подробное описание смартфона..." required class="input"></textarea>
+          </div>
+
+          <div class="full-width">
+            <button type="submit" class="btn btn--primary btn--full">Создать товар</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- Модальное окно: Вход -->
+  <div id="loginModal" class="modal hidden">
+    <div class="modal__content">
+      <button class="modal__close" data-close="loginModal">&times;</button>
+      <h2>Вход в аккаунт</h2>
+      <form id="loginForm" class="stack-form">
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" name="email" required placeholder="mail@example.com" class="input" />
+        </div>
+        <div class="form-group">
+          <label>Пароль</label>
+          <input type="password" name="password" required placeholder="Минимум 6 символов" class="input" />
+        </div>
+        <button type="submit" class="btn btn--primary btn--full">Войти</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Регистрация -->
+  <div id="registerModal" class="modal hidden">
+    <div class="modal__content">
+      <button class="modal__close" data-close="registerModal">&times;</button>
+      <h2>Регистрация</h2>
+      <form id="registerForm" class="stack-form">
+        <div class="form-group">
+          <label>Имя *</label>
+          <input type="text" name="firstName" required placeholder="Иван" class="input" />
+        </div>
+        <div class="form-group">
+          <label>Фамилия *</label>
+          <input type="text" name="lastName" required placeholder="Иванов" class="input" />
+        </div>
+        <div class="form-group">
+          <label>Email *</label>
+          <input type="email" name="email" required placeholder="ivan@example.com" class="input" />
+        </div>
+        <div class="form-group">
+          <label>Пароль * (от 6 символов)</label>
+          <input type="password" name="password" minlength="6" required placeholder="••••••" class="input" />
+        </div>
+        <div class="form-group">
+          <label>Ссылка на аватар (необязательно)</label>
+          <input type="url" name="avatar" placeholder="https://..." class="input" />
+        </div>
+        <button type="submit" class="btn btn--primary btn--full">Зарегистрироваться</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Подробности о товаре -->
+  <div id="productModal" class="modal hidden">
+    <div class="modal__content modal__content--large">
+      <button class="modal__close" data-close="productModal">&times;</button>
+      <div id="productModalBody"></div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
